@@ -1,0 +1,126 @@
+/* Conteneur principal */
+.home-header {
+  background-color: #1a73e8;
+  color: #ffffff;
+  padding: 1.25rem 1.25rem;
+}
+h2{
+  margin: 1rem 0.5rem;
+  font-size: 1.8rem;
+  text-align: center;
+  color: hsl(0, 93%, 49%);
+}
+
+/* Grille des produits (responsive) */
+.products-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px; 
+  align-items: center; 
+}
+
+.product-card {
+  width: 300px;  
+  height: 500px;           
+  display: flex; /* Ajout pour utiliser Flexbox */
+  flex-direction: column; /* Organise les éléments en colonne */
+  justify-content: space-between; /* Espace les éléments pour que le bouton soit en bas */
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 40px 30px;
+  margin-bottom: 20px;
+  text-align: center;
+  background: hwb(0 91% 4%); /* Couleur de fond plus neutre */
+  box-shadow: 0 2px 5px lch(76.55% 31.84 22.23 / 0.896);
+  transition: transform 0.2s;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.product-image {
+  width: 100%;
+  max-width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+  background-color: #f0f0f0;
+  margin-bottom: 0.8rem;
+  display: block;
+}
+
+/* Petite image pour les listes (panier, commandes) */
+.product-image-small {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.product-card h3 {
+  margin: 12px 0 8px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.product-card p {
+  margin: 8px 0;
+  color: #745252;
+  font-size: 1.3rem;
+}
+
+.category, .stock {
+  font-size: 1rem;
+  color: hsl(0, 18%, 50%);
+}
+
+.price {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #e67e22;
+  margin: 10px 0;
+}
+
+/* Bouton – positionné en bas de la carte */
+.product-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto; /* Pousse les boutons vers le bas */
+}
+
+.btn-add-to-cart, .btn-buy-now {
+  background-color: #3f51b5;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: background-color 0.2s;
+}
+
+.btn-buy-now {
+  background-color: #2ecc71; /* Une couleur différente pour l'achat direct */
+}
+
+.btn-buy-now:hover {
+  background-color: #27ae60;
+}
+
+button:hover {
+  background-color: #303f9f;
+   
+}
+
+/* Responsive pour petits écrans */
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 15px;
+  }
+}

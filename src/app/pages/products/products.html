@@ -1,0 +1,47 @@
+<div class="product-page">
+  <app-header></app-header>
+
+  <div class="products-container">
+    <p style="background: yellow; padding: 5px;">
+      DEBUG: loading={{ loading }} | 
+      filteredProducts.length={{ filteredProducts.length }} | 
+      error={{ error }}
+    </p>
+    <a routerLink="/cart" class="cart-link">🛒 Panier</a>
+    <h2>
+      Liste des produits
+      <span *ngIf="categoryLabel">- {{ categoryLabel }}</span>
+      ({{ filteredProducts.length }})
+    </h2>
+
+    <div *ngIf="loading" class="loading">
+      <p>Chargement des produits...</p>
+    </div>
+
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+      <button (click)="loadProducts(currentParams)">Réessayer</button>
+    </div>
+
+    <div *ngIf="!loading && !error && filteredProducts.length === 0">
+      <p>Aucun produit trouvé pour cette catégorie.</p>
+    </div>
+
+    <div *ngIf="!loading && !error && filteredProducts.length > 0" class="products-grid">
+      <div *ngFor="let product of filteredProducts" class="product-card">
+        <img *ngIf="product.imageUrl" [src]="'/assets/produits/' + product.imageUrl" [alt]="product.nom" class="product-image" (error)="onImageError($event)" />
+        <h3>{{ product.nom }}</h3>
+        <p>{{ product.prix }} €</p>
+      <div class="quantity-selector">
+        <button (click)="decreaseQuantity(product)">-</button>
+         <input type="number" [(ngModel)]="product.quantityToAdd" min="1">
+        <button (click)="increaseQuantity(product)">+</button>
+      </div>
+        <div class="product-card-actions">
+          <button (click)="addToCart(product)" class="btn-add-to-cart">Ajouter au panier</button>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

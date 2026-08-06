@@ -1,0 +1,7 @@
+{
+    "geminicodeassist.agentYoloMode": false,
+    "geminicodeassist.agentDebugMode": true,
+    "editor.defaultFoldingRangeProvider": "google.geminicodeassist",
+    "chat.disableAIFeatures": false,
+    "angular.enable-strict-mode-prompt": false
+}

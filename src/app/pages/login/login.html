@@ -1,0 +1,19 @@
+<app-header></app-header>
+
+<div class="login-container">
+  <div class="login-card">
+    <h2>Connexion</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-field">
+        <input formControlName="email" type="email" placeholder="Email" />
+      </div>
+
+      <div class="form-field">
+        <input formControlName="password" type="password" placeholder="Mot de passe" />
+      </div>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+      <button type="submit" [disabled]="form.invalid">Se connecter</button>
+    </form>
+  </div>
+</div>

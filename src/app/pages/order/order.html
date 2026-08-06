@@ -1,0 +1,132 @@
+<app-header></app-header>
+  
+<div *ngIf="loading" class="loading-state">
+  <p>Chargement...</p>
+</div>
+
+<div *ngIf="error" class="error-state">
+  <p>{{ error }}</p>
+  <button (click)="loadAllOrders()" class="btn-retry">Réessayer</button>
+</div>
+
+<div *ngIf="!loading && !error && !order && orders.length > 0" class="orders-container">
+  <div class="orders-header">
+    <h2>📦 Mes commandes</h2>
+    <div class="filter-container">
+      <label for="statusFilter">Filtrer par statut :</label>      
+      <select id="statusFilter" [(ngModel)]="selectedStatus" (ngModelChange)="onStatusChange()">
+        <option value="">Tous</option>
+        <option value="EN_ATTENTE">En attente</option>
+        <option value="PAYEE">Payée</option>
+        <option value="LIVREE">Livrée</option>
+        <option value="ANNULEE">Annulée</option>
+        <option value="EN_COURS">en_cours</option>
+      </select>
+      <!-- Dans order.html -->
+
+    </div>
+  </div>
+
+  <div *ngFor="let o of filteredOrders" class="order-card">
+    <div class="order-header">
+      <span><strong>Commande n°</strong> {{ o.id }}</span>
+      <span><strong>Date :</strong> {{ o.date | date:'dd/MM/yyyy HH:mm' }}</span>
+      <span class="status {{ o.status }}">{{ o.status }}</span>
+    </div>
+    
+    <div class="order-body">
+      <div class="order-items-preview" *ngIf="(o.orderItems || o.items || o.produits || []).length > 0">
+        <div *ngFor="let item of (o.orderItems || o.items || o.produits || []) | slice:0:4" class="item-preview">
+          <div class="image-container">
+            <img *ngIf="item.produit?.imageUrl" 
+                 [src]="'/assets/produits/' + item.produit.imageUrl" 
+                 [alt]="item.produit?.nom" 
+                 class="product-image-small" 
+                 (error)="onImageError($event)">
+            <div *ngIf="!item.produit?.imageUrl" class="no-image-placeholder">
+              {{ item.produit?.nom?.charAt(0) || '?' }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <p><strong>Total :</strong> {{ o.total | number:'1.2-2' }} €</p>
+      <p><strong>Articles :</strong> {{ getOrderArticlesCount(o) }}</p>
+      
+      <div class="status-change">
+        <label>Changer le statut :</label>
+        <select [ngModel]="o.status" (ngModelChange)="updateStatus(o.id, $event)">
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="PAYEE">Payée</option>
+          <option value="LIVREE">Livrée</option>
+          <option value="ANNULEE">Annulée</option>
+          <option value="EN_COURS">En cours</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="order-actions">
+      <button (click)="deleteOrder(o.id)" class="btn-delete" title="Supprimer cette commande">
+        🗑️ Supprimer
+      </button>
+      <a [routerLink]="['/order', o.id]" class="btn-detail">Voir le détail</a>
+    </div>
+  </div>
+
+  <!-- Message si aucune commande filtrée -->
+  <div *ngIf="filteredOrders.length === 0" class="no-results">
+    <p>Aucune commande trouvée pour ce statut.</p>
+  </div>
+</div>
+
+
+<div *ngIf="!loading && !error && order" class="order-detail-container">
+  <h2>Détail de la commande n°{{ order.id }}</h2>
+  
+  <div class="order-summary">
+    <p><strong>Date :</strong> {{ order.date | date:'dd/MM/yyyy HH:mm' }}</p>
+    <p><strong>Status :</strong> <span class="status {{ order.status }}">{{ order.status }}</span></p>
+    <p><strong>Total :</strong> {{ order.total | number:'1.2-2' }} €</p>
+  </div>
+
+  <h3>Articles</h3>
+  
+  <div *ngIf="(order.orderItems || order.items || order.produits) && (order.orderItems || order.items || order.produits).length > 0" class="order-items-grid">
+    <div *ngFor="let item of (order.orderItems || order.items || order.produits)" class="order-item-card">
+      <div class="image-container">
+        <img *ngIf="item.produit?.imageUrl" 
+             [src]="'/assets/produits/' + item.produit.imageUrl" 
+             [alt]="item.produit?.nom || 'Produit'" 
+             class="product-image-small" 
+             (error)="onImageError($event)">
+        <div *ngIf="!item.produit?.imageUrl" class="no-image-placeholder">
+          {{ item.produit?.nom?.charAt(0) || '?' }}
+        </div>
+      </div>
+      
+      <div class="item-details">
+        <h4>{{ getItemName(item) }}</h4>
+        <p class="product-description" *ngIf="item.produit?.description || item.description">
+          {{ item.produit?.description || item.description }}
+        </p>
+        <p><strong>Quantité :</strong> {{ item.quantite }}</p>
+        <p><strong>Prix unitaire :</strong> {{ item.prix | number:'1.2-2' }} €</p>
+      </div>
+      
+      <div class="item-total">
+        <strong>Total :</strong> {{ (item.quantite * item.prix) | number:'1.2-2' }} €
+      </div>
+    </div>
+  </div>
+  
+  <!-- Message si aucun article dans la commande -->
+  <div *ngIf="!(order.orderItems || order.items || order.produits) || (order.orderItems || order.items || order.produits).length === 0">
+    <p>Aucun article trouvé pour cette commande.</p>
+  </div>
+  
+  <br>
+  <a routerLink="/order" class="btn-back">⬅️ Retour à la liste des commandes</a>
+</div>
+
+<div *ngIf="!loading && !error && !order && orders.length === 0">
+  <p>Aucune commande trouvée.</p>
+</div>

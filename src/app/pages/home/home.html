@@ -1,0 +1,50 @@
+<app-header></app-header>
+<section class="hero">
+  <h1>{{ heroTitre }}</h1>
+  <p class="hero-subtitle">{{ heroSousTitre }}</p>
+  <button class="hero-button" [routerLink]="heroBoutonRoute">{{ heroBoutonTexte }}</button>
+</section>
+
+<section class="search-bar">
+  <div class="search-container">
+    <input type="text" 
+           [(ngModel)]="searchQuery" 
+           [placeholder]="searchPlaceholder"
+           (keyup.enter)="onSearch()" />
+    <button (click)="onSearch()" class="search-btn">Chercher</button>
+  </div>
+</section>
+
+<section class="categories-section">
+  <div class="container">
+    <h2 class="section-title">Catégories</h2>
+    <div class="categories-grid">
+      <div class="category-card" *ngFor="let cat of filteredCategories">
+  <h3>{{ cat.titre }}</h3>
+  <p>{{ cat.description }}</p>
+  <span class="product-count">{{ getCategoryCount(cat.id) }} {{ getCategoryCount(cat.id) === 1 ? 'produit' : 'produits' }}</span>
+
+  <button class="btn-category" (click)="filterByCategory(cat.id)">Explorer →</button>
+</div>
+    </div>
+  </div>
+</section>
+
+<section class="search-results" *ngIf="searchQuery">
+  <h2>Résultats de recherche</h2>
+  <div *ngIf="filteredProducts.length > 0; else noProductsFound" class="product-list">
+    <div *ngFor="let product of filteredProducts" class="product-card">
+      <img [src]="'/assets/produits/' + product.imageUrl" [alt]="product.nom" />
+      <h3>{{ product.nom }}</h3>
+      <p>{{ product.description }}</p>
+      <p class="price">{{ product.prix }} €</p>
+    </div>
+  </div>
+  <ng-template #noProductsFound>
+    <p class="no-results">Aucun produit trouvé pour "{{ searchQuery }}".</p>
+  </ng-template>
+</section>
+
+<footer class="home-footer">
+  <p>© 2026 Commerce - Votre boutique en ligne</p>
+</footer>

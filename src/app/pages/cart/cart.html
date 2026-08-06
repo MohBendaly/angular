@@ -1,0 +1,86 @@
+<div class="cart-page">
+  <app-header></app-header>
+
+  <div class="cart-container"> 
+    <p class="cart-count">{{ cartItems.length }} article(s)</p>
+
+    <div *ngIf="loading" class="loading-cart">
+      <p>Chargement du panier...</p>
+    </div>
+
+    <div *ngIf="!loading && errorMessage" class="error-cart">
+      <p>{{ errorMessage }}</p>
+      <button (click)="loadCart()" class="btn-retry">Réessayer</button>
+    </div>
+
+    <div *ngIf="!loading && cartItems.length === 0" class="empty-cart">
+      <p>Votre panier est vide.</p>
+      <a routerLink="/produits/all" class="btn-continue">Continuer mes achats</a>
+    </div>
+
+    <ng-container *ngIf="!loading && cartItems.length > 0">
+      <!-- Section pour tout sélectionner -->
+      <div class="cart-select-all">
+        <input 
+          type="checkbox" 
+          id="select-all-checkbox"
+          [checked]="isAllSelected"
+          (change)="toggleSelectAll()">
+        <label for="select-all-checkbox">Tout sélectionner ({{ cartItems.length }})</label>
+      </div>
+
+      <div class="cart-grid">
+        <div *ngFor="let item of cartItems" class="cart-card">
+          <input type="checkbox" class="item-checkbox" [(ngModel)]="item.selected" (ngModelChange)="updateSelectAllState()">
+          <img [src]="imageService.getImageUrl(item.produit?.imageUrl)" 
+               alt="{{ item.produit?.nom || 'Produit' }}"
+               class="cart-image"
+               (error)="onImageError($event)">
+          
+          <div class="cart-details">
+            <h3>{{ item.produit?.nom || 'Produit non disponible' }}</h3>
+            <p class="price">{{ item.produit?.prix || 0 }} €</p>
+            <div class="quantity-control">
+              <button (click)="updateQuantity(item.id, item.quantite - 1)" [disabled]="item.quantite <= 1">-</button>
+              <span>{{ item.quantite }}</span>
+              <button (click)="updateQuantity(item.id, item.quantite + 1)">+</button>
+            </div>
+            <p class="total-line">Total: {{ item.total }} €</p>
+          </div>
+          
+          <div class="cart-item-actions">
+            <button (click)="checkoutSingle(item)" class="btn-order-single">Commander ce produit</button>
+            <button (click)="removeItem(item.id)" class="btn-remove">🗑️ Supprimer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <div class="totals-container">
+          <div *ngIf="selectedItemsCount > 0" class="total-selected">
+            Total sélectionné : <strong>{{ selectedTotal | number:'1.2-2' }} €</strong>
+          </div>
+          <div class="total">Total du panier : <strong>{{ total | number:'1.2-2' }} €</strong></div>
+        </div>
+
+        <div class="status-selector">
+         <label for="orderStatus">Statut de la commande :</label>
+          <select id="orderStatus" [(ngModel)]="selectedStatus">
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="PAYEE">Payée</option>
+            <option value="LIVREE">Livrée</option>
+            <option value="ANNULEE">Annulée</option>
+            <option value="EN_COURS">En cours</option>
+          </select>
+        </div>
+        <div class="cart-actions">
+          <button (click)="clearCart()" class="btn-clear">Vider le panier</button> 
+          <button (click)="checkoutSelected()" class="btn-checkout-selected" [disabled]="selectedItemsCount === 0">
+            Commander la sélection ({{ selectedItemsCount }})
+          </button>
+          <button (click)="checkout()" class="btn-checkout">Passer la commande</button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

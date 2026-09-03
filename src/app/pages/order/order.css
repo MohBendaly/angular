@@ -12,7 +12,80 @@
 .filter-container {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #f8f9fc;
+  border: 1px solid #e3e6f0;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+/* Each label + control pair */
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #555;
+  white-space: nowrap;
+}
+
+/* Vertical separator between status and date filters */
+.filter-separator {
+  width: 1px;
+  height: 28px;
+  background: #dde1ec;
+  margin: 0 4px;
+}
+
+/* Date inputs */
+.date-input {
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #333;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-input:hover {
+  border-color: #3f51b5;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.12);
+}
+
+/* Reset dates button */
+.btn-clear-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  background: #fff3f3;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-clear-date:hover {
+  background: #dc3545;
+  color: #fff;
+  border-color: #dc3545;
 }
 .order-card-actions {
   display: flex;
@@ -61,10 +134,24 @@
 }
 
 .filter-container select {
-  padding: 8px 12px;
+  padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid #ddd;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-container select:hover {
+  border-color: #3f51b5;
+}
+
+.filter-container select:focus {
+  outline: none;
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.12);
 }
 
 /* Image produit */
@@ -268,4 +355,51 @@
 .status.EN_COURS {
   background: hsl(36, 93%, 30%);
   color: white;
+}
+
+/* ── Active-filter highlight ───────────────────────────────────────────────
+   When a category (or any select inside the filter bar) has a value chosen,
+   give it a coloured border so the user sees the filter is active.          */
+.filter-container select.ng-valid:not([value=""]):not([ng-reflect-model=""]) {
+  border-color: #3f51b5;
+  background: #f0f2ff;
+}
+
+/* Category badge shown next to the select when a category is active */
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #e8eaf6;
+  color: #3f51b5;
+  border: 1px solid #c5cae9;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Make the filter bar wrap gracefully on small screens */
+@media (max-width: 768px) {
+  .filter-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filter-separator {
+    width: 100%;
+    height: 1px;
+    margin: 4px 0;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .filter-group select,
+  .date-input {
+    flex: 1;
+    width: 100%;
+  }
 }

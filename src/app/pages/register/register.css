@@ -74,3 +74,9 @@ button[type="submit"]:hover {
   background-color: hsl(211, 28%, 34%);
   transform: translateY(-2px);
 }
+ label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+  color: #333;
+}

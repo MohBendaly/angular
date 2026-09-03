@@ -49,7 +49,7 @@
           </div>
           
           <div class="cart-item-actions">
-            <button (click)="checkoutSingle(item)" class="btn-order-single">Commander ce produit</button>
+            <button *ngIf="!authService.isAdmin()" (click)="checkoutSingle(item)" class="btn-order-single">Commander ce produit</button>
             <button (click)="removeItem(item.id)" class="btn-remove">🗑️ Supprimer</button>
           </div>
         </div>
@@ -63,22 +63,14 @@
           <div class="total">Total du panier : <strong>{{ total | number:'1.2-2' }} €</strong></div>
         </div>
 
-        <div class="status-selector">
-         <label for="orderStatus">Statut de la commande :</label>
-          <select id="orderStatus" [(ngModel)]="selectedStatus">
-            <option value="EN_ATTENTE">En attente</option>
-            <option value="PAYEE">Payée</option>
-            <option value="LIVREE">Livrée</option>
-            <option value="ANNULEE">Annulée</option>
-            <option value="EN_COURS">En cours</option>
-          </select>
-        </div>
         <div class="cart-actions">
-          <button (click)="clearCart()" class="btn-clear">Vider le panier</button> 
-          <button (click)="checkoutSelected()" class="btn-checkout-selected" [disabled]="selectedItemsCount === 0">
-            Commander la sélection ({{ selectedItemsCount }})
-          </button>
-          <button (click)="checkout()" class="btn-checkout">Passer la commande</button>
+          <button (click)="clearCart()" class="btn-clear">Vider le panier</button>
+          <ng-container *ngIf="!authService.isAdmin()">
+            <button (click)="checkoutSelected()" class="btn-checkout-selected" [disabled]="selectedItemsCount === 0">
+              Commander la sélection ({{ selectedItemsCount }})
+            </button>
+            <button (click)="checkout()" class="btn-checkout">Passer la commande</button>
+          </ng-container>
         </div>
       </div>
     </ng-container>

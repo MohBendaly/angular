@@ -35,11 +35,19 @@ export class Login {
 
   submit(): void {
     if (this.form.invalid) return;
-    
+
     this.error = null;
     this.authService.login(this.form.value).subscribe({
       next: () => {
+        const role = this.authService.getStoredRole();
         console.log('✅ Login réussi, token localStorage:', localStorage.getItem('token'));
+        console.log('👤 Rôle connecté :', role);
+
+        if (role === 'ADMIN') {
+          this.router.navigate(['/home']);
+          return;
+        }
+
         this.router.navigate(['/home']);
       },
       error: (err: HttpErrorResponse) => {

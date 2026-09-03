@@ -1,6 +1,6 @@
-// header.ts
+// header.ts - Version simplifiée et corrigée
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
@@ -11,12 +11,12 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './header.html',
   styleUrls: ['./header.css']
 })
-export class Header {
+export class Header implements OnInit {
   public authService = inject(AuthService);
   public isLoggedIn$ = this.authService.isLoggedIn$;
   currentUrl = '';
 
-  links = [
+  userLinks = [
     { label: 'Accueil', route: '/home' },
     { label: 'Produits', route: '/produits/all', hideOnHome: true },
     { label: 'Panier', route: '/cart' },
@@ -24,16 +24,27 @@ export class Header {
     { label: 'Chat', route: '/chat' },
   ];
 
+  adminLinks = [
+    { label: 'Accueil', route: '/home' },
+    { label: 'Produits', route: '/produits/all', hideOnHome: true },
+    { label: 'Panier', route: '/cart' },
+    { label: 'Mes Commandes', route: '/order' },
+    { label: 'Chat', route: '/chat' },
+    { label: 'Administration', route: '/admin' },
+  ];
+
   constructor(private router: Router) {
     this.currentUrl = this.router.url;
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.currentUrl = event.urlAfterRedirects;
-        // Debug
-        console.log('📍 URL:', this.currentUrl);
-        this.authService.checkAuthStatus(); // Rafraîchir le statut
+        this.authService.checkAuthStatus();
       }
     });
+  }
+
+  ngOnInit(): void {
+    this.authService.checkAuthStatus();
   }
 
   get isHome(): boolean {
@@ -44,16 +55,36 @@ export class Header {
     return this.currentUrl.startsWith('/register');
   }
 
-  get isLogin(): boolean {
+  get isLogin(): boolean { 
     return this.currentUrl === '/login';
   }
 
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/register']);
+  get isAuthPage(): boolean {
+    return this.isLogin || this.isRegister;
   }
 
+  logout = () => {
+  console.log('🔍 Logout button clicked');
+  
+  this.authService.logout();
+  console.log('🔍 isLoggedIn set to false');
+  
+  this.router.navigate(['/register']).then(() => {
+    console.log('🔍 Navigation to register complete');
+    
+    window.location.reload(); 
+  });
+}
+
   get displayedLinks() {
-    return this.links.filter(link => !link.hideOnHome || !this.isHome);
+    // Si sur page d'auth, afficher tous les liens (sauf ceux cachés sur home)
+    if (this.isAuthPage) {
+      const links = this.authService.isAdmin() ? this.adminLinks : this.userLinks;
+      return links.filter(link => !link.hideOnHome || !this.isHome);
+    }
+    
+    const links = this.authService.isAdmin() ? this.adminLinks : this.userLinks;
+    return links.filter(link => !link.hideOnHome || !this.isHome);
   }
+
 }

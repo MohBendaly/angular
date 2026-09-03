@@ -7,7 +7,8 @@ import { Products } from './pages/products/products';
 import { Cart as cartItems} from './pages/cart/cart';
 import { ChatComponent } from './chatbot/chatbot';
 import { Order } from './pages/order/order';
-
+import { Admin } from './pages/admin/admin';
+import { adminGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -20,6 +21,7 @@ export const routes: Routes = [
   { path: 'chat', component: ChatComponent },
   { path: 'order', component: Order },
   { path: 'order/:id', component: Order },
+  { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: '**', redirectTo: '/home' },
 ];
 

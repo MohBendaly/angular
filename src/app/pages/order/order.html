@@ -13,16 +13,83 @@
   <div class="orders-header">
     <h2>📦 Mes commandes</h2>
     <div class="filter-container">
-      <label for="statusFilter">Filtrer par statut :</label>      
-      <select id="statusFilter" [(ngModel)]="selectedStatus" (ngModelChange)="onStatusChange()">
-        <option value="">Tous</option>
-        <option value="EN_ATTENTE">En attente</option>
-        <option value="PAYEE">Payée</option>
-        <option value="LIVREE">Livrée</option>
-        <option value="ANNULEE">Annulée</option>
-        <option value="EN_COURS">en_cours</option>
-      </select>
-      <!-- Dans order.html -->
+
+      <!-- Filtre par statut -->
+      <div class="filter-group">
+        <label for="statusFilter">Statut :</label>
+        <select id="statusFilter" [(ngModel)]="selectedStatus" (ngModelChange)="onStatusChange()">
+          <option value="">Tous</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="PAYEE">Payée</option>
+          <option value="LIVREE">Livrée</option>
+          <option value="ANNULEE">Annulée</option>
+          <option value="EN_COURS">En cours</option>
+        </select>
+      </div>
+
+      <!-- Séparateur -->
+      <div class="filter-separator"></div>
+
+      <!-- Filtre par date -->
+      <div class="filter-group">
+        <label for="dateFrom">Du :</label>
+        <input
+          #inputDateFrom
+          id="dateFrom"
+          type="date"
+          class="date-input"
+          (change)="dateFrom = inputDateFrom.value; onDateChange()"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="dateTo">Au :</label>
+        <input
+          #inputDateTo
+          id="dateTo"
+          type="date"
+          class="date-input"
+          (change)="dateTo = inputDateTo.value; onDateChange()"
+        />
+      </div>
+
+      <!-- Bouton reset dates -->
+      <button
+        *ngIf="dateFrom || dateTo"
+        (click)="clearDateFilter()"
+        class="btn-clear-date"
+        title="Effacer le filtre de dates"
+      >
+        ✕ Effacer les dates
+      </button>
+
+      <!-- Séparateur -->
+      <div class="filter-separator"></div>
+
+      <!-- Filtre par type de produit -->
+      <div class="filter-group">
+        <label for="categoryFilter">Type de produit :</label>
+        <select
+          id="categoryFilter"
+          [(ngModel)]="selectedCategory"
+          (ngModelChange)="onCategoryChange()"
+        >
+          <option value="">Tous les types</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">
+            {{ cat.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Bouton reset catégorie -->
+      <button
+        *ngIf="selectedCategory !== ''"
+        (click)="clearCategoryFilter()"
+        class="btn-clear-date"
+        title="Effacer le filtre de type"
+      >
+        ✕ Effacer le type
+      </button>
 
     </div>
   </div>
@@ -35,8 +102,8 @@
     </div>
     
     <div class="order-body">
-      <div class="order-items-preview" *ngIf="(o.orderItems || o.items || o.produits || []).length > 0">
-        <div *ngFor="let item of (o.orderItems || o.items || o.produits || []) | slice:0:4" class="item-preview">
+      <div class="order-items-preview" *ngIf="getOrderItems(o).length > 0">
+        <div *ngFor="let item of getOrderItems(o) | slice:0:4" class="item-preview">
           <div class="image-container">
             <img *ngIf="item.produit?.imageUrl" 
                  [src]="'/assets/produits/' + item.produit.imageUrl" 
@@ -52,7 +119,7 @@
       <p><strong>Total :</strong> {{ o.total | number:'1.2-2' }} €</p>
       <p><strong>Articles :</strong> {{ getOrderArticlesCount(o) }}</p>
       
-      <div class="status-change">
+      <div class="status-change" *ngIf="authService.isAdmin()">
         <label>Changer le statut :</label>
         <select [ngModel]="o.status" (ngModelChange)="updateStatus(o.id, $event)">
           <option value="EN_ATTENTE">En attente</option>
@@ -65,7 +132,7 @@
     </div>
     
     <div class="order-actions">
-      <button (click)="deleteOrder(o.id)" class="btn-delete" title="Supprimer cette commande">
+      <button *ngIf="authService.isAdmin()" (click)="deleteOrder(o.id)" class="btn-delete" title="Supprimer cette commande">
         🗑️ Supprimer
       </button>
       <a [routerLink]="['/order', o.id]" class="btn-detail">Voir le détail</a>
@@ -74,7 +141,7 @@
 
   <!-- Message si aucune commande filtrée -->
   <div *ngIf="filteredOrders.length === 0" class="no-results">
-    <p>Aucune commande trouvée pour ce statut.</p>
+    <p>Aucune commande trouvée pour les filtres sélectionnés.</p>
   </div>
 </div>
 
@@ -90,8 +157,8 @@
 
   <h3>Articles</h3>
   
-  <div *ngIf="(order.orderItems || order.items || order.produits) && (order.orderItems || order.items || order.produits).length > 0" class="order-items-grid">
-    <div *ngFor="let item of (order.orderItems || order.items || order.produits)" class="order-item-card">
+  <div *ngIf="getOrderItems(order).length > 0" class="order-items-grid">
+    <div *ngFor="let item of getOrderItems(order)" class="order-item-card">
       <div class="image-container">
         <img *ngIf="item.produit?.imageUrl" 
              [src]="'/assets/produits/' + item.produit.imageUrl" 
@@ -119,7 +186,7 @@
   </div>
   
   <!-- Message si aucun article dans la commande -->
-  <div *ngIf="!(order.orderItems || order.items || order.produits) || (order.orderItems || order.items || order.produits).length === 0">
+  <div *ngIf="getOrderItems(order).length === 0">
     <p>Aucun article trouvé pour cette commande.</p>
   </div>
   

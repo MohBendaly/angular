@@ -19,6 +19,7 @@ export class App {
   protected readonly title = signal('commerce-Angular');
   messages: { role: string; content: string }[] = [];
    logout(): void {
+    localStorage.removeItem('token');
     this.authService.logout();
     this.isLoggedIn = false;
     this.router.navigate(['/login']);

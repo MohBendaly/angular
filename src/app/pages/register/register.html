@@ -23,7 +23,15 @@
       </div>
 
       <div class="form-field">
-        <input formControlName="role" placeholder="Rôle" />
+        <input
+          formControlName="role"
+          list="role-options"
+          placeholder="Rôle (USER ou ADMIN)"
+        />
+        <datalist id="role-options">
+          <option value="USER"></option>
+          <option value="ADMIN"></option>
+        </datalist>
       </div>
 
       <button type="submit" [disabled]="isSubmitting">

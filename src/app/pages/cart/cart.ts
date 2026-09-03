@@ -3,12 +3,14 @@ import { CommonModule } from '@angular/common';
 import { CartItems, CartService } from '../../services/cartservice';
 import { Router, RouterModule } from '@angular/router';
 import { Header } from '../../components/header/header';
-import { ProductService } from '../../services/product.service'; // Importer ProductService
+import { ProductService } from '../../services/product.service';
 import { OrderService } from '../../services/serviceorder';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ImageService } from '../../services/image-service';
 import { finalize } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 
 // Définir une interface locale qui étend CartItems pour inclure un état de chargement
 interface CartItemWithLoading extends CartItems {
@@ -35,9 +37,10 @@ export class Cart implements OnInit {
   constructor(
     private cartService: CartService,
     private orderService: OrderService,
-    private productService: ProductService, // Injecter ProductService
-    public imageService: ImageService, // Rendre public pour le template
-    private cdr: ChangeDetectorRef
+    private productService: ProductService,
+    public imageService: ImageService,
+    private cdr: ChangeDetectorRef,
+    public authService: AuthService
   ) {}
 
   ngOnInit() {
@@ -321,9 +324,20 @@ loadCart() {
     ).subscribe({
       next: (order) => {
         console.log('✅ Commande pour la sélection créée :', order);
-        // Recharge le panier. Le backend est supposé avoir retiré les articles commandés.
-        this.loadCart();
-        this.router.navigate(['/order', order.id]);
+        forkJoin(selectedItems.map(item => this.cartService.removeFromCart(item.id))).subscribe({
+          next: () => {
+            const selectedIds = new Set(selectedItems.map(item => item.id));
+            this.cartItems = this.cartItems.filter(item => !selectedIds.has(item.id));
+            this.recalculateTotal();
+            this.updateSelectAllState();
+            this.cdr.detectChanges();
+            this.router.navigate(['/order', order.id]);
+          },
+          error: (err) => {
+            console.error('❌ Erreur lors de la suppression des articles commandés :', err);
+            this.handleError('Erreur lors de la suppression des articles commandés du panier.');
+          }
+        });
       },
       error: (err) => {
         this.handleError('Erreur lors de la création de la commande pour la sélection.');

@@ -3,13 +3,15 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { OrderService, Order as OrderInterface } from '../../services/serviceorder';
 import { ProductService } from '../../services/product.service'; 
-import { forkJoin } from 'rxjs'; // Importer forkJoin
+import { forkJoin } from 'rxjs'; 
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { finalize, timeout } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { Header } from '../../components/header/header';
 import { ImageService } from '../../services/image-service';
 import { FormsModule } from '@angular/forms';
+import { categoryProductMap, categoryLabels } from '../../data/category-map';
+import { AuthService } from '../../services/auth.service';
 
 
 @Component({
@@ -27,10 +29,44 @@ export class Order implements OnInit {
   error = '';
   selectedStatus: string = '';
   filteredOrders: any[] = [];
+  dateFrom: string = '';
+  dateTo: string = '';
+  selectedCategory: number | '' = '';
+
+  // Build the category list once from the shared map so the template can iterate it
+  readonly categories: { id: number; label: string }[] = Object.keys(categoryLabels).map(key => ({
+    id: Number(key),
+    label: categoryLabels[Number(key)]
+  }));
 
 
   onStatusChange(): void {
     console.log('🔄 Statut changé :', this.selectedStatus);
+    this.filterOrders();
+  }
+
+  onDateChange(): void {
+    console.log('📅 Date filtre changé :', this.dateFrom, '->', this.dateTo);
+    this.filterOrders();
+  }
+
+  clearDateFilter(): void {
+    this.dateFrom = '';
+    this.dateTo = '';
+    const fromEl = document.getElementById('dateFrom') as HTMLInputElement | null;
+    const toEl   = document.getElementById('dateTo')   as HTMLInputElement | null;
+    if (fromEl) fromEl.value = '';
+    if (toEl)   toEl.value   = '';
+    this.filterOrders();
+  }
+
+  onCategoryChange(): void {
+    console.log('🏷️ Catégorie changée :', this.selectedCategory);
+    this.filterOrders();
+  }
+
+  clearCategoryFilter(): void {
+    this.selectedCategory = '';
     this.filterOrders();
   }
   
@@ -117,9 +153,10 @@ export class Order implements OnInit {
     private route: ActivatedRoute, 
     private orderService: OrderService,
     private productService: ProductService, 
-    public imageService: ImageService, // Rendre public pour le template
+    public imageService: ImageService,
     private cdr: ChangeDetectorRef,
-    private http: HttpClient
+    private http: HttpClient,
+    public authService: AuthService
   ) {}
 
  ngOnInit() {
@@ -312,16 +349,45 @@ export class Order implements OnInit {
   }
 
   filterOrders(): void {
-    console.log('🔍 filterOrders appelé, selectedStatus =', this.selectedStatus);
-    
-    if (!this.selectedStatus) {
-      this.filteredOrders= [...this.orders];
-    } else {
-      this.filteredOrders= this.orders.filter(order => 
-        order.status === this.selectedStatus
-      );
-    }
-    
+    console.log('🔍 filterOrders appelé, status =', this.selectedStatus, 'dateFrom =', this.dateFrom, 'dateTo =', this.dateTo, 'category =', this.selectedCategory);
+
+    // Parse filter dates once (inclusive range)
+    const from = this.dateFrom ? new Date(this.dateFrom + 'T00:00:00') : null;
+    const to   = this.dateTo   ? new Date(this.dateTo   + 'T23:59:59') : null;
+
+    // Product IDs belonging to the selected category (empty set = no category filter)
+    const categoryProductIds: Set<number> = this.selectedCategory !== ''
+      ? new Set(categoryProductMap[this.selectedCategory as number] ?? [])
+      : new Set();
+
+    this.filteredOrders = this.orders.filter(order => {
+      // --- status filter ---
+      if (this.selectedStatus && order.status !== this.selectedStatus) {
+        return false;
+      }
+
+      // --- date range filter ---
+      if (from || to) {
+        const orderDate = order.date ? new Date(order.date) : null;
+        if (!orderDate || isNaN(orderDate.getTime())) return false;
+        if (from && orderDate < from) return false;
+        if (to   && orderDate > to)   return false;
+      }
+
+      // --- category / type de produit filter ---
+      // Keep the order only if at least one of its items belongs to the selected category
+      if (categoryProductIds.size > 0) {
+        const items = this.getOrderItems(order);
+        const hasMatch = items.some((item: any) => {
+          const pid = this.getItemProductId(item);
+          return pid !== undefined && categoryProductIds.has(pid);
+        });
+        if (!hasMatch) return false;
+      }
+
+      return true;
+    });
+
     console.log('📦 Commandes filtrées :', this.filteredOrders.length);
   }
 

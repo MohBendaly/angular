@@ -95,6 +95,58 @@ export class AuthService {
     return role.toUpperCase() === 'ADMIN' || role.toUpperCase() === 'ROLE_ADMIN';
   }
 
+  /** Décode le payload du token (JWT ou fallback base64) et le retourne, ou null. */
+  private getDecodedToken(): any | null {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const parts = token.split('.');
+      let base64Payload = '';
+
+      if (parts.length === 3) {
+        base64Payload = parts[1];
+      } else if (parts.length === 1) {
+        base64Payload = parts[0];
+      } else {
+        return null;
+      }
+
+      let base64 = base64Payload.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) {
+        base64 += '=';
+      }
+
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      console.error('Error decoding token:', e);
+      return null;
+    }
+  }
+
+  /** ID de l'utilisateur connecté, décodé du token (payload.id / userId / sub). */
+  getUserId(): number | null {
+    const payload = this.getDecodedToken();
+    if (!payload) return null;
+
+    const id = payload.id ?? payload.userId ?? payload.sub;
+    if (id === undefined || id === null) {
+      console.warn('⚠️ Aucun ID utilisateur trouvé dans le token');
+      return null;
+    }
+    const numericId = Number(id);
+    return Number.isFinite(numericId) ? numericId : null;
+  }
+
   logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('role');

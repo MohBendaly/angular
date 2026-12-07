@@ -24,6 +24,22 @@
   <p>{{ cat.description }}</p>
   <span class="product-count">{{ getCategoryCount(cat.id) }} {{ getCategoryCount(cat.id) === 1 ? 'produit' : 'produits' }}</span>
 
+  <!-- Produits de la catégorie -->
+  <div class="category-products" *ngIf="cat.produits && cat.produits.length > 0">
+    <div class="category-product-item" *ngFor="let produit of cat.produits">
+      <img
+        [src]="'/assets/produits/' + produit.imageUrl"
+        [alt]="produit.nom"
+        class="category-product-img"
+        (error)="onImageError($event)"
+      />
+      <div class="category-product-info">
+        <span class="category-product-name">{{ produit.nom }}</span>
+        <span class="category-product-price">{{ produit.prix }} €</span>
+      </div>
+    </div>
+  </div>
+
   <button class="btn-category" (click)="filterByCategory(cat.id)">Explorer →</button>
 </div>
     </div>

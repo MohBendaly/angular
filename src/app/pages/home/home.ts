@@ -1,80 +1,102 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Header } from '../../components/header/header';
-import { getCategoryCount as getCountFromMap } from '../../data/category-map';
+import { ProductService, Product } from '../../services/product.service';
+import { categoryProductMap, getCategoryCount } from '../../data/category-map';
+
+interface Category {
+  id: number;
+  titre: string;
+  description: string;
+  produits?: Product[];
+}
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, Header],
+  imports: [CommonModule, FormsModule, RouterModule, Header],
   templateUrl: './home.html',
-  styleUrls: ['./home.css'],
+  styleUrls: ['./home.css']
 })
-export class Home {
+export class Home implements OnInit {
+  private router = inject(Router);
+  private productService = inject(ProductService);
+
+  // Hero
+  heroTitre = 'Bienvenue sur Commerce';
+  heroSousTitre = 'Découvrez notre sélection de consoles et accessoires gaming';
+  heroBoutonTexte = 'Voir les produits';
+  heroBoutonRoute = '/produits/all';
+
+  // Recherche
   searchQuery = '';
+  searchPlaceholder = 'Rechercher un produit...';
+  filteredProducts: Product[] = [];
 
-  categories = [
-    { id: 1, titre: 'vêtement', description: 'Tenues et accessoires tendance', produits: [1] },
-    { id: 2, titre: 'console nintendo', description: 'Consoles et jeux Nintendo populaires', produits: [5, 6] },
-    { id: 3, titre: 'console playstation', description: 'Jeux et accessoires PlayStation', produits: [2] },
+  // Catégories
+  categories: Category[] = [
+    { id: 1, titre: 'Xbox', description: 'Consoles et accessoires Xbox' },
+    { id: 2, titre: 'Nintendo', description: 'Consoles et accessoires Nintendo' },
+    { id: 3, titre: 'PlayStation', description: 'Consoles et accessoires PlayStation' },
   ];
+  filteredCategories: Category[] = [];
 
-  featuredProducts = [
-  { id: 1, nom: 'vêtement', description: 'chaussure', prix: 50, imageUrl: 'chaussure.jpg' },
-  { id: 2, nom: 'console', description: 'ps2', prix: 150, imageUrl: 'ps2.jpg' },
-  { id: 5, nom: 'wiiu', description: 'nintendo', prix: 200, imageUrl: 'wiiu.jpg' },
-  { id: 6, nom: 'wii', description: 'nintendo', prix: 100, imageUrl: 'Wii.png' },
-];
+  allProducts: Product[] = [];
 
-  filteredCategories = [...this.categories];
-  filteredProducts = [...this.featuredProducts];
+  ngOnInit(): void {
+  this.productService.getAllProducts().subscribe({
+    next: (products) => {
+      console.log('Produits reçus :', products);
+      console.log('categoryProductMap :', categoryProductMap);
 
-  getCategoryCount(categoryId: number): number {
-    return getCountFromMap(categoryId);
-  }
+      // Si l'API renvoie { products: [...] }, adaptez ici :
+      const list = Array.isArray(products) ? products : (products as any)?.products ?? [];
+      this.allProducts = list;
 
-  constructor(private router: Router) {}
+      this.filteredCategories = this.categories.map(cat => {
+        const ids: number[] = categoryProductMap?.[cat.id] || [];
+        const produits: Product[] = list.filter((p: Product) =>
+          ids.map(Number).includes(Number(p.id))
+        );
+        return { ...cat, produits };
+      });
 
-filterByCategory(categoryId: number): void {
-  console.log('🔍 Catégorie ID :', categoryId);
-  this.router.navigate(['/produits/all'], { 
-    queryParams: { categoryId: categoryId } 
+      console.log('filteredCategories :', this.filteredCategories);
+    },
+    error: (err) => {
+      console.error('Erreur chargement produits :', err);
+      this.filteredCategories = this.categories;
+    }
   });
 }
 
-  onSearch() {
-  const query = this.searchQuery.trim().toLowerCase();
-  if (!query) {
-    this.filteredCategories = [...this.categories];
-    this.filteredProducts = [...this.featuredProducts];
-    return;
+  getCategoryCount(categoryId: number): number {
+    return getCategoryCount(categoryId);
   }
 
-  this.filteredCategories = this.categories.filter(cat =>
-    cat.titre.toLowerCase().includes(query)
-  );
+  filterByCategory(categoryId: number): void {
+    const ids = categoryProductMap[categoryId] || [];
+    this.router.navigate(['/products'], { queryParams: { categoryId } });
+  }
 
-  // ✅ Correction : filtrer les produits par nom ou description
-  this.filteredProducts = this.featuredProducts.filter(product =>
-    product.nom.toLowerCase().includes(query) ||
-    product.description.toLowerCase().includes(query)
-  );
-}
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNlMGUwZTAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZm9udC1zaXplPSI0MCIgZmlsbD0iI2EwYTBiMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPz88L3RleHQ+PC9zdmc+';
+  }
 
-  heroTitre = 'Bienvenue sur notre boutique';
-  heroSousTitre = 'Trouvez rapidement vos produits préférés et profitez des meilleures offres.';
-  heroBoutonTexte = 'Voir tous les produits';
-  heroBoutonRoute = '/produits/all';
-
-  navLinks = [
-    { label: 'Accueil', route: '/home' },
-    { label: 'Panier', route: '/cart' },
-    { label: 'Chat', route: '/chat' },
-    { label: 'Connexion', route: '/login' },
-    { label: 'Inscription', route: '/register' },
-  ];
-
-  searchPlaceholder = 'Chercher un produit...';
+  onSearch(): void {
+    const query = this.searchQuery.trim().toLowerCase();
+    if (!query) {
+      this.filteredProducts = [];
+      return;
+    }
+    this.filteredProducts = this.allProducts.filter(
+      (p) =>
+        p.nom.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query)
+    );
+  }
 }

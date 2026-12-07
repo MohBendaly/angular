@@ -1,13 +1,15 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CartService } from '../../services/cartservice';
 import { CommonModule, NgFor } from '@angular/common';
 import { Header } from '../../components/header/header';
 import { Subscription } from 'rxjs'; 
 import { Product, ProductService } from '../../services/product.service'; // Assurez-vous que ProductService est bien importé
+import { AuthService } from '../../services/auth.service';
 import { categoryProductMap, getCategoryLabel } from '../../data/category-map';
 import { OrderService } from '../../services/serviceorder';
+import { RecommendationService } from '../../services/recommendation.service';
 import { FormsModule } from '@angular/forms';
 
 // Interface locale pour gérer la quantité à ajouter
@@ -19,7 +21,7 @@ interface ProductWithQuantity extends Product {
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, Header, FormsModule, NgFor],
+  imports: [CommonModule, Header, FormsModule, NgFor, RouterModule],
   templateUrl: './products.html',
   styleUrls: ['./products.css']
 })
@@ -28,8 +30,16 @@ export class Products implements OnInit, OnDestroy {
   private cartservice = inject(CartService);
   private router = inject(Router);
   private productService = inject(ProductService);
+  public authService = inject(AuthService);
   private orderService = inject(OrderService);
+  private recommendationService = inject(RecommendationService);
   private cdr = inject(ChangeDetectorRef); // Pour forcer le rafraîchissement
+
+  // Recommandations
+  showRecommendations = false;
+  loadingRecommendations = false;
+  recommendedProducts: ProductWithQuantity[] = [];
+  recommendationError: string | null = null;
 
   filteredProducts: ProductWithQuantity[] = [];
   loading = true;
@@ -132,6 +142,36 @@ export class Products implements OnInit, OnDestroy {
   console.warn('Image produit non disponible, remplacement par une image par défaut.');
 }
                                                                
+  // ---------- Recommandations ----------
+
+  /** Bascule l'affichage des recommandations et les charge au premier affichage. */
+  toggleRecommendations(): void {
+    this.showRecommendations = !this.showRecommendations;
+    if (this.showRecommendations && this.recommendedProducts.length === 0) {
+      this.loadRecommendations();
+    }
+  }
+
+  /** Charge les recommandations basées sur le panier. */
+  loadRecommendations(): void {
+    this.loadingRecommendations = true;
+    this.recommendationError = null;
+    this.recommendationService.getRecommendations().subscribe({
+      next: (products: Product[]) => {
+        this.recommendedProducts = products.map(p => ({ ...p, quantityToAdd: 1, selected: false }));
+        this.loadingRecommendations = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des recommandations :', err);
+        this.recommendationError = 'Impossible de charger les recommandations pour le moment.';
+        this.loadingRecommendations = false;
+      }
+    });
+  }
+
+  // ---------- Panier / commande ----------
+
  addToCart(product: ProductWithQuantity) {
   console.log(`📦 Ajout au panier : ${product.quantityToAdd} x ${product.nom}`);
   if (!product || !product.id) {
@@ -193,7 +233,7 @@ decreaseQuantity(product: ProductWithQuantity) {
     }
 
     const orderData = {
-      userId: 1, // À remplacer par l'ID de l'utilisateur connecté
+      userId: this.authService.getUserId() ?? 1, // ID de l'utilisateur connecté
       total: product.prix * product.quantityToAdd,
       items: [{
         produitId: product.id,

@@ -7,7 +7,7 @@ export interface ChatResponse {
 }
 @Injectable({ providedIn: 'root' })
 export class ChatService {
-  private apiUrl = 'http://localhost:8080/chat'; 
+  private apiUrl = 'http://localhost:8080/chat/create'; 
 
   constructor(private http: HttpClient) {}
 

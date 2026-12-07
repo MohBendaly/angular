@@ -91,6 +91,50 @@
         ✕ Effacer le type
       </button>
 
+      <!-- Séparateur -->
+      <div class="filter-separator"></div>
+
+      <!-- Filtre par prix des articles -->
+      <div class="filter-group">
+        <label for="prixMinFilter">Prix min (€)</label>
+        <input
+          id="prixMinFilter"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="0"
+          class="price-input"
+          [(ngModel)]="prixMin"
+          (ngModelChange)="onPriceChange()"
+          name="prixMinFilter"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="prixMaxFilter">Prix max (€)</label>
+        <input
+          id="prixMaxFilter"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="∞"
+          class="price-input"
+          [(ngModel)]="prixMax"
+          (ngModelChange)="onPriceChange()"
+          name="prixMaxFilter"
+        />
+      </div>
+
+      <!-- Bouton reset prix -->
+      <button
+        *ngIf="prixMin !== null || prixMax !== null"
+        (click)="clearPriceFilter()"
+        class="btn-clear-date"
+        title="Effacer le filtre de prix"
+      >
+        ✕ Effacer les prix
+      </button>
+
     </div>
   </div>
 
@@ -105,14 +149,19 @@
       <div class="order-items-preview" *ngIf="getOrderItems(o).length > 0">
         <div *ngFor="let item of getOrderItems(o) | slice:0:4" class="item-preview">
           <div class="image-container">
-            <img *ngIf="item.produit?.imageUrl" 
-                 [src]="'/assets/produits/' + item.produit.imageUrl" 
-                 [alt]="item.produit?.nom" 
-                 class="product-image-small" 
+            <img *ngIf="item.produit?.imageUrl"
+                 [src]="'/assets/produits/' + item.produit.imageUrl"
+                 [alt]="item.produit?.nom"
+                 class="product-image-small"
                  (error)="onImageError($event)">
             <div *ngIf="!item.produit?.imageUrl" class="no-image-placeholder">
               {{ item.produit?.nom?.charAt(0) || '?' }}
             </div>
+          </div>
+          <div class="item-preview-info">
+            <span class="item-preview-name">{{ getItemName(item) }}</span>
+            <span class="item-preview-price">{{ getItemPrice(item) | number:'1.2-2' }} €</span>
+            <span class="item-preview-qty">× {{ item.quantite }}</span>
           </div>
         </div>
       </div>

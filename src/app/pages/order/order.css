@@ -398,8 +398,66 @@
   }
 
   .filter-group select,
-  .date-input {
+  .date-input,
+  .price-input {
     flex: 1;
     width: 100%;
   }
+}
+
+/* ── Filtre prix ──────────────────────────────────────────────────────────── */
+.price-input {
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #333;
+  background: #fff;
+  width: 110px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.price-input:hover  { border-color: #3f51b5; }
+.price-input:focus  {
+  outline: none;
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63,81,181,0.12);
+}
+
+/* ── Aperçu articles dans la carte commande ──────────────────────────────── */
+.item-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 80px;
+}
+
+.item-preview-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.item-preview-name {
+  font-size: 0.72rem;
+  color: #444;
+  font-weight: 600;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-preview-price {
+  font-size: 0.75rem;
+  color: #2e7d32;
+  font-weight: 700;
+}
+
+.item-preview-qty {
+  font-size: 0.7rem;
+  color: #888;
 }

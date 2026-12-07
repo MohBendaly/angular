@@ -8,11 +8,47 @@
       error={{ error }}
     </p>
     <a routerLink="/cart" class="cart-link">🛒 Panier</a>
+    <button type="button" class="btn-recommendations" (click)="toggleRecommendations()">
+      {{ showRecommendations ? 'Masquer les recommandations' : '✨ Recommandé pour vous' }}
+    </button>
     <h2>
       Liste des produits
       <span *ngIf="categoryLabel">- {{ categoryLabel }}</span>
       ({{ filteredProducts.length }})
     </h2>
+
+    <div *ngIf="showRecommendations" class="recommendations-section">
+      <h3>✨ Recommandé pour vous</h3>
+
+      <div *ngIf="loadingRecommendations" class="loading">
+        <p>Chargement des recommandations...</p>
+      </div>
+
+      <div *ngIf="recommendationError" class="error">
+        <p>{{ recommendationError }}</p>
+        <button (click)="loadRecommendations()">Réessayer</button>
+      </div>
+
+      <p *ngIf="!loadingRecommendations && !recommendationError && recommendedProducts.length === 0">
+        Aucune recommandation disponible pour le moment.
+      </p>
+
+      <div *ngIf="!loadingRecommendations && recommendedProducts.length > 0" class="products-grid">
+        <div *ngFor="let product of recommendedProducts" class="product-card recommendation-card">
+          <img *ngIf="product.imageUrl" [src]="'/assets/produits/' + product.imageUrl" [alt]="product.nom" class="product-image" (error)="onImageError($event)" />
+          <h3>{{ product.nom }}</h3>
+          <p>{{ product.prix }} €</p>
+          <div class="quantity-selector" *ngIf="!authService.isAdmin()">
+            <button (click)="decreaseQuantity(product)">-</button>
+            <input type="number" [(ngModel)]="product.quantityToAdd" min="1">
+            <button (click)="increaseQuantity(product)">+</button>
+          </div>
+          <div class="product-card-actions">
+            <button (click)="addToCart(product)" class="btn-add-to-cart" *ngIf="!authService.isAdmin()">Ajouter au panier</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div *ngIf="loading" class="loading">
       <p>Chargement des produits...</p>
@@ -32,13 +68,13 @@
         <img *ngIf="product.imageUrl" [src]="'/assets/produits/' + product.imageUrl" [alt]="product.nom" class="product-image" (error)="onImageError($event)" />
         <h3>{{ product.nom }}</h3>
         <p>{{ product.prix }} €</p>
-      <div class="quantity-selector">
+      <div class="quantity-selector" *ngIf="!authService.isAdmin()">
         <button (click)="decreaseQuantity(product)">-</button>
          <input type="number" [(ngModel)]="product.quantityToAdd" min="1">
         <button (click)="increaseQuantity(product)">+</button>
       </div>
         <div class="product-card-actions">
-          <button (click)="addToCart(product)" class="btn-add-to-cart">Ajouter au panier</button>
+          <button (click)="addToCart(product)" class="btn-add-to-cart" *ngIf="!authService.isAdmin()">Ajouter au panier</button>
 
         </div>
       </div>

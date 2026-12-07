@@ -160,7 +160,91 @@
 
     </div>
 
-    <!-- ── 4. Catégories disponibles ────────────────── -->
+    <!-- ── 4. Gestion des prix (produits) ─────────── -->
+    <section class="section panel">
+      <h2 class="section-title">💶 Gestion des prix</h2>
+
+      <div class="price-filter">
+        <div class="price-field">
+          <label for="prixMin">Prix min (€)</label>
+          <input
+            id="prixMin"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0"
+            [(ngModel)]="prixMin"
+            name="prixMin"
+          />
+        </div>
+
+        <div class="price-field">
+          <label for="prixMax">Prix max (€)</label>
+          <input
+            id="prixMax"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="∞"
+            [(ngModel)]="prixMax"
+            name="prixMax"
+          />
+        </div>
+
+        <div class="price-field">
+          <label for="triPrix">Trier par prix</label>
+          <select id="triPrix" [(ngModel)]="triPrix" name="triPrix">
+            <option value="aucun">Aucun tri</option>
+            <option value="asc">Prix croissant</option>
+            <option value="desc">Prix décroissant</option>
+          </select>
+        </div>
+
+        <button class="btn-reset-filter" (click)="resetPriceFilter()" title="Réinitialiser le filtre">
+          ↺ Réinitialiser
+        </button>
+
+        <span class="price-result-count">
+          {{ filteredProducts.length }} / {{ allProducts.length }} produit(s) —
+          prix moyen : {{ prixMoyen | number:'1.2-2' }} €
+        </span>
+      </div>
+
+      <div *ngIf="allProducts.length === 0" class="empty-msg">
+        Aucun produit en catalogue.
+      </div>
+
+      <div *ngIf="allProducts.length > 0 && filteredProducts.length === 0" class="empty-msg">
+        Aucun produit dans cette fourchette de prix.
+      </div>
+
+      <table *ngIf="filteredProducts.length > 0" class="price-table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProducts">
+            <td class="price-product-name">{{ p.nom }}</td>
+            <td class="price-value">{{ p.prix | number:'1.2-2' }} €</td>
+            <td>
+              <span class="badge" [class.stock-low]="p.quantite <= 5">
+                {{ p.quantite }}
+              </span>
+            </td>
+            <td>
+              <a [routerLink]="['/produits/all']" [queryParams]="{ ids: p.id }" class="btn-detail">Voir</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── 5. Catégories disponibles ────────────────── -->
     <section class="section">
       <h2 class="section-title">Catégories de produits</h2>
       <div class="categories-grid">

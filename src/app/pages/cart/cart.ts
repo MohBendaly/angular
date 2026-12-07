@@ -197,7 +197,7 @@ loadCart() {
 
    
     const orderData = {
-      userId: 1,
+      userId: this.authService.getUserId() ?? 1,
       total: validTotal,
       status: orderStatus,
       items: validItems.map(item => ({
@@ -265,7 +265,7 @@ loadCart() {
     const singleTotal = (item.produit.prix || 0) * item.quantite;
 
     const orderData = {
-      userId: 1, // TODO: Remplacer par l'ID de l'utilisateur connecté
+      userId: this.authService.getUserId() ?? 1, // ID de l'utilisateur connecté
       total: singleTotal,
       status: orderStatus,
       items: [{
@@ -306,7 +306,7 @@ loadCart() {
     const validTotal = this.selectedTotal;
 
     const orderData = {
-      userId: 1, // TODO: Remplacer par l'ID de l'utilisateur connecté
+      userId: this.authService.getUserId() ?? 1, // ID de l'utilisateur connecté
       total: validTotal,
       status: this.selectedStatus,
       items: selectedItems.map(item => ({

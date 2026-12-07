@@ -5,19 +5,18 @@
     <p class="cart-count">{{ cartItems.length }} article(s)</p>
 
     <div *ngIf="loading" class="loading-cart">
-      <p>Chargement du panier...</p>
+      <p>Chargement du panier...</p>  
     </div>
 
     <div *ngIf="!loading && errorMessage" class="error-cart">
       <p>{{ errorMessage }}</p>
       <button (click)="loadCart()" class="btn-retry">Réessayer</button>
     </div>
-
     <div *ngIf="!loading && cartItems.length === 0" class="empty-cart">
       <p>Votre panier est vide.</p>
       <a routerLink="/produits/all" class="btn-continue">Continuer mes achats</a>
     </div>
-
+       
     <ng-container *ngIf="!loading && cartItems.length > 0">
       <!-- Section pour tout sélectionner -->
       <div class="cart-select-all">

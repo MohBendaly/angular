@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { OrderService } from '../../services/serviceorder';
 import { ProductService, Product } from '../../services/product.service';
@@ -25,7 +26,7 @@ interface StatusCount {
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, RouterModule, Header],
+  imports: [CommonModule, RouterModule, FormsModule, Header],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -42,6 +43,42 @@ export class Admin implements OnInit {
 
   // --- Recent orders (last 5) ---
   recentOrders: any[] = [];
+
+  // --- Products (price management) ---
+  allProducts: Product[] = [];
+  prixMin: number | null = null;
+  prixMax: number | null = null;
+  triPrix: 'aucun' | 'asc' | 'desc' = 'aucun';
+
+  /** Products filtered by price range, then sorted */
+  get filteredProducts(): Product[] {
+    let list = this.allProducts;
+
+    if (this.prixMin !== null && !Number.isNaN(this.prixMin)) {
+      list = list.filter(p => Number(p.prix) >= (this.prixMin as number));
+    }
+    if (this.prixMax !== null && !Number.isNaN(this.prixMax)) {
+      list = list.filter(p => Number(p.prix) <= (this.prixMax as number));
+    }
+    if (this.triPrix === 'asc') {
+      list = [...list].sort((a, b) => Number(a.prix) - Number(b.prix));
+    } else if (this.triPrix === 'desc') {
+      list = [...list].sort((a, b) => Number(b.prix) - Number(a.prix));
+    }
+    return list;
+  }
+
+  get prixMoyen(): number {
+    if (this.allProducts.length === 0) return 0;
+    return this.allProducts.reduce((s, p) => s + (Number(p.prix) || 0), 0) / this.allProducts.length;
+  }
+
+  resetPriceFilter(): void {
+    this.prixMin = null;
+    this.prixMax = null;
+    this.triPrix = 'aucun';
+  }
+
 
   // --- Status breakdown ---
   statusCounts: StatusCount[] = [];
@@ -89,6 +126,7 @@ export class Admin implements OnInit {
       next: ({ orders, products }) => {
         const orderList: any[] = this.normalizeOrders(orders);
         const productList: Product[] = Array.isArray(products) ? products : [];
+        this.allProducts = productList;
 
         // --- compute stats ---
         this.totalOrders   = orderList.length;

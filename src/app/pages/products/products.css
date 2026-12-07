@@ -124,3 +124,33 @@ button:hover {
     gap: 15px;
   }
 }
+/* ---------- Bouton de recommandation ---------- */
+.btn-recommendations {
+  display: inline-block;
+  margin: 1rem 0.5rem;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #8e44ad, #3498db);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.btn-recommendations:hover {
+  filter: brightness(1.15);
+}
+
+/* ---------- Section des recommandations ---------- */
+.recommendations-section {
+  margin: 1rem 0.5rem 2rem;
+  padding: 1rem;
+  border: 2px dashed #8e44ad;
+  border-radius: 12px;
+  background: hsl(270, 40%, 97%);
+}
+.recommendations-section h3 {
+  margin: 0 0 1rem;
+  color: #8e44ad;
+  text-align: center;
+}
